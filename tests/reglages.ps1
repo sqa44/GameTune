@@ -75,6 +75,53 @@ try {
         }
     }
 
+    # --- cas difficiles
+    Test-Cas 'Tous appliqués puis annulés dans le désordre' {
+        foreach ($id in $Ids) { Enable-GTTweak $id }
+        foreach ($id in ($Ids | Get-Random -Count $Ids.Count)) { Disable-GTTweak $id }
+        (Get-Photo) -eq $Origine
+    }
+    foreach ($depart in 'état actuel du PC', 'PC vierge') {
+        Test-Cas "Annuler un réglage ne défait pas les autres (clés partagées, $depart)" {
+            $avant = Initialize-Bac -Vierge:($depart -eq 'PC vierge')
+            $actifs = @(foreach ($id in $Ids) { try { Enable-GTTweak $id; $id } catch { } })      # sur un PC vierge, certains ne s'appliquent pas
+            Assert-Vrai ($actifs.Count -ge 20) "seulement $($actifs.Count) réglages appliqués"
+            $casse = @()
+            foreach ($id in $actifs) {
+                Disable-GTTweak $id
+                foreach ($o in $actifs) { if ($o -ne $id -and -not (Test-GTTweak (Get-GTTweak $o))) { $casse += "$id défait $o" } }
+                Enable-GTTweak $id
+            }
+            foreach ($id in $actifs) { Disable-GTTweak $id }
+            Assert-Vrai (-not $casse) (($casse | Select-Object -First 3) -join ', ')
+            Assert-Vrai ((Get-Photo) -eq $avant) 'le registre ne revient pas à son état de départ'
+        }
+    }
+    $Origine = Initialize-Bac
+    Test-Cas 'Annulation refusée par Windows : valeurs d''origine gardées pour réessayer' {
+        $id = $Ids[0]; Enable-GTTweak $id
+        $set = ${function:Set-RegValue}; $del = ${function:Remove-RegValue}
+        function Set-RegValue { throw 'refus simulé' }; function Remove-RegValue { throw 'refus simulé' }
+        $refus = $false
+        try { Disable-GTTweak $id } catch { $refus = $true }
+        ${function:Set-RegValue} = $set; ${function:Remove-RegValue} = $del
+        Assert-Vrai $refus 'l''échec de l''annulation n''a pas été signalé'
+        Assert-Vrai ((Get-GTState).applied.ContainsKey($id)) 'valeurs d''origine perdues'
+        Disable-GTTweak $id
+        (Get-Photo) -eq $Origine
+    }
+    Test-Cas 'Fichier de sauvegarde vide ou coupé : la copie précédente est reprise' {
+        Enable-GTTweak $Ids[0]; Enable-GTTweak $Ids[1]
+        $brut = [IO.File]::ReadAllBytes($script:GTStateFile)
+        foreach ($coupe in 0, 40) {
+            [IO.File]::WriteAllBytes($script:GTStateFile, [byte[]]@($brut | Select-Object -First $coupe))
+            Assert-Vrai ((Get-GTState).applied.ContainsKey($Ids[0])) "fichier coupé à $coupe octets : réglage perdu"
+        }
+        [IO.File]::WriteAllBytes($script:GTStateFile, $brut)
+        Disable-GTTweak $Ids[1]; Disable-GTTweak $Ids[0]
+        (Get-Photo) -eq $Origine
+    }
+    # --- fin des cas difficiles
 } finally {
     $cu.DeleteSubKeyTree($Bac, $false)
     Remove-Item $Temp -Recurse -Force -ErrorAction SilentlyContinue

@@ -19,9 +19,9 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("GameTune")]
 [assembly: AssemblyDescription("GameTune by @eyxes")]
 [assembly: AssemblyCompany("@eyxes")]
-[assembly: AssemblyCopyright("by @eyxes")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyCopyright("© 2026 @eyxes - licence MIT")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 static class Program
 {

@@ -1,0 +1,8 @@
+# exe compilé : publié dans les Releases GitHub, pas dans le code
+*.exe
+!lib/MicrosoftEdgeWebview2Setup.exe
+# généré par build.ps1 à partir de logo/icone-app.ico
+build/GameTune.ico
+# Windows
+Thumbs.db
+desktop.ini

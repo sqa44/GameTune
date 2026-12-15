@@ -1,0 +1,6 @@
+# Windows PowerShell 5.1 et les .bat attendent des fins de ligne CRLF
+* text=auto eol=crlf
+*.png binary
+*.ico binary
+*.dll binary
+*.exe binary

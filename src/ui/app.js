@@ -73,6 +73,7 @@ const ICONS = {
   undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3M12 14.5v2"/>',
   alert: '<path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.3h.01"/>'
 };
 const icon = (n, extra = '') => `<svg viewBox="0 0 24 24" ${extra}>${ICONS[n] || ''}</svg>`;
@@ -1020,10 +1021,10 @@ if (host) {
   try {
     S.init = await api('init');
     badge.classList.add(S.init.Admin ? 'ok' : 'ko');
-    badge.title = S.init.Admin ? 'Lancé en administrateur' : 'Les optimisations échoueront sans les droits administrateur';
-    $('span', badge).textContent = S.init.Admin ? 'Administrateur' : 'Sans droits administrateur';
+    badge.title = S.init.Admin ? 'GameTune peut modifier les réglages de Windows' : 'Les optimisations échoueront sans les droits administrateur';
+    badge.innerHTML = icon(S.init.Admin ? 'lock' : 'alert') + `<span>${S.init.Admin ? 'Droits administrateur' : 'Sans droits administrateur'}</span>`;
     if (!S.init.Admin) toast('Mode limité', 'GameTune n\'est pas lancé en administrateur : la plupart des optimisations échoueront.', 'warn', 8000);
-  } catch (e) { badge.classList.add('ko'); $('span', badge).textContent = 'Moteur injoignable'; toast('Connexion au moteur impossible', e.message, 'err', 10000); }
+  } catch (e) { badge.classList.add('ko'); badge.innerHTML = icon('alert') + '<span>Moteur injoignable</span>'; toast('Connexion au moteur impossible', e.message, 'err', 10000); }
   setInterval(() => api('heartbeat').catch(() => { }), 3000);
   api('heartbeat').catch(() => { });
   setInterval(pollLoad, 2000); pollLoad();

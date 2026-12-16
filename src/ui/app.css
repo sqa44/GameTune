@@ -81,9 +81,8 @@ body.idle .aura i { animation-play-state: paused; }
 .boost span { font-size: 12px; color: var(--text-3); }
 .boost.on span { color: var(--accent); }
 .admin { display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 12px; color: var(--text-3); }
-.admin i { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); }
-.admin.ok i { background: var(--accent); }
-.admin.ko i { background: var(--danger); }
+.admin svg { width: 14px; height: 14px; stroke-width: 1.8; }
+.admin.ko { color: var(--warn); }
 
 /* ---------- barre de titre personnalisée (fenêtre sans bordure) ---------- */
 .winbar { display: none; }

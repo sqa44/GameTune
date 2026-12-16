@@ -11,6 +11,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/sqa44/GameTune/actions/workflows/tests.yml"><img src="https://github.com/sqa44/GameTune/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
+  <a href="https://github.com/sqa44/GameTune/releases/latest"><img src="https://img.shields.io/github/v/release/sqa44/GameTune?label=version" alt="Version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="Licence MIT"></a>
+</p>
+
+<p align="center">
   <img src="docs/accueil.png" alt="Accueil de GameTune" width="820">
 </p>
 
@@ -79,6 +85,27 @@ qui ne demande pas les droits administrateur et garde ses données à part.
 Pour tester sans compiler : `Lancer GameTune.bat` (s'ouvre dans Edge ou Chrome en mode application).
 `Interface classique.bat` (ou `GameTune.exe /classique`) ouvre l'ancienne interface simple en WPF.
 
+## Tests
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests\lancer-tests.ps1
+```
+
+Aucun test ne modifie le PC. Ils vérifient :
+
+- **Réglages** : chaque réglage du registre est appliqué, détecté puis annulé dans un registre de test isolé
+  (`HKCU\Software\GameTuneTests`, supprimé à la fin), en partant de l'état du PC puis d'un PC vierge.
+  On contrôle que tout revient exactement à l'identique, même quand plusieurs réglages partagent une clé,
+  quand Windows refuse une annulation ou quand le fichier de sauvegarde est abîmé.
+- **Serveur** : refus des requêtes sans jeton, avec un mauvais jeton, un autre hôte ou un chemin qui sort de l'interface ;
+  analyses longues faites en arrière-plan sans bloquer l'interface.
+- **Syntaxe** : tous les scripts et l'interface se chargent sous Windows PowerShell 5.1.
+- **Compilation** : `GameTune.exe` se construit et embarque exactement les fichiers du dépôt.
+
+Les tests tournent automatiquement sur GitHub à chaque modification, et l'exe compilé y est joint.
+Les réglages qui ne passent pas par le registre (carte réseau, fonctionnalités Windows, tâches planifiées, plan d'alimentation)
+sont seulement lus par les tests : les essayer pour de vrai modifierait la machine.
+
 ### Organisation
 
 ```
@@ -93,6 +120,7 @@ build/
   Window.cs                fenêtre sans bordure (WebView2) et barre de titre personnalisée
   Setup.cs                 installation de WebView2 sur les PC qui ne l'ont pas
   build.ps1                compilation
+tests/                     tests automatiques (lancer-tests.ps1)
 lib/                       composants WebView2 de Microsoft (SDK 1.0.4402.50 et installateur), voir lib/WebView2-LICENSE.txt
 logo/                      logos et icône
 ```

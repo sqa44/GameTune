@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: Tests sur Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lancer les tests
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\lancer-tests.ps1
+
+      - name: Compiler GameTune.exe
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File build\build.ps1
+
+      - name: Joindre l'exe compilé
+        uses: actions/upload-artifact@v4
+        with:
+          name: GameTune
+          path: GameTune.exe

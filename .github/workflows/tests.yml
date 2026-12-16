@@ -10,7 +10,7 @@ jobs:
     name: Tests sur Windows
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Lancer les tests
         shell: powershell
@@ -21,7 +21,7 @@ jobs:
         run: powershell -NoProfile -ExecutionPolicy Bypass -File build\build.ps1
 
       - name: Joindre l'exe compilé
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: GameTune
           path: GameTune.exe
